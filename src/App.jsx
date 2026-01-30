@@ -359,7 +359,7 @@ function App() {
                   <p className="text-slate-600 mb-3">Innovative software solutions company</p>
                   <div className="flex items-center text-sm text-slate-500">
                     <MapPin size={16} className="mr-1" />
-                    <span>Mombasa, Kenya</span>
+                    <span>Nairobi, Kenya</span>
                   </div>
                 </div>
               </div>
@@ -623,8 +623,8 @@ function App() {
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-navy-200 text-sm">
-                <li>Email: info@amiginternational.com</li>
-                <li>Phone: +254 700 000 000</li>
+                <li>Email: amigconsultantsltd@gmail.com</li>
+                <li>Phone: +254 715064829 | 0736955001</li>
                 <li>Location: Nairobi, Kenya</li>
               </ul>
             </div>
