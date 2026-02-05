@@ -40,6 +40,25 @@ function App() {
     setCvData({ name: '', email: '', phone: '', position: '' })
   }
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const response = await fetch('https://formspree.io/f/xlgwrjnz', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData),
+    });
+
+    if (response.ok) {
+      alert('Form submitted successfully!');
+      setFormData({ companyName: '', email: '', phone: '', service: '', message: '' });
+    } else {
+      alert('There was a problem with your submission.');
+    }
+  }
+
   const scrollToSection = (id) => {
     const element = document.getElementById(id)
     if (element) {
@@ -259,7 +278,7 @@ function App() {
                   <div className="text-sm text-slate-600">Partner Companies</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-navy-600 mb-2">15+</div>
+                  <div className="text-3xl font-bold text-navy-600 mb-2">20+</div>
                   <div className="text-sm text-slate-600">Countries Served</div>
                 </div>
               </div>
