@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Menu, X, Users, Target, Globe, Briefcase, MapPin, Send, Upload } from 'lucide-react'
+import logoImg from './image/amig logo.png'
 
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -14,8 +15,11 @@ function App() {
     name: '',
     email: '',
     phone: '',
-    position: ''
+    position: '',
+    cvText: ''
   })
+  const [companyResult, setCompanyResult] = useState('')
+  const [cvResult, setCvResult] = useState('')
 
   const handleInputChange = (e, formType) => {
     const { name, value } = e.target
@@ -29,33 +33,62 @@ function App() {
   const handleCompanySubmit = async (e) => {
     e.preventDefault()
     try {
-      const response = await fetch('https://formspree.io/f/xlgwrjnz', {
+      const fd = new FormData()
+      Object.keys(formData).forEach((k) => fd.append(k, formData[k]))
+      fd.append('access_key', 'acde7b0b-38fb-43d5-866c-9c249d9dbb15')
+
+      const resp = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        body: fd,
       })
 
-      if (response.ok) {
-        alert('Thank you for your inquiry. We will contact you shortly.')
+      const data = await resp.json()
+      if (data.success) {
+        setCompanyResult('Success!')
         setFormData({ companyName: '', email: '', phone: '', service: '', message: '' })
       } else {
-        console.error('Form submission failed:', response)
-        alert('There was a problem submitting your inquiry. Please try again later.')
+        console.error('Web3Forms error:', data)
+        setCompanyResult('Error submitting form')
       }
     } catch (err) {
       console.error('Submit error:', err)
-      alert('Network error. Please check your connection and try again.')
+      setCompanyResult('Network error')
     }
   }
 
-  const handleCvSubmit = (e) => {
+  const handleCvSubmit = async (e) => {
     e.preventDefault()
-    console.log('CV submission:', cvData)
-    alert('Thank you for submitting your CV. We will review it and get back to you.')
-    setCvData({ name: '', email: '', phone: '', position: '' })
+    try {
+      if (!cvData.cvText.trim()) {
+        setCvResult('Please enter your CV or cover letter')
+        return
+      }
+
+      const fd = new FormData()
+      fd.append('name', cvData.name)
+      fd.append('email', cvData.email)
+      fd.append('phone', cvData.phone)
+      fd.append('position', cvData.position)
+      fd.append('message', cvData.cvText)
+      fd.append('access_key', 'acde7b0b-38fb-43d5-866c-9c249d9dbb15')
+
+      const resp = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: fd,
+      })
+
+      const data = await resp.json()
+      if (data.success) {
+        setCvResult('Success!')
+        setCvData({ name: '', email: '', phone: '', position: '', cvText: '' })
+      } else {
+        console.error('Web3Forms error:', data)
+        setCvResult('Error submitting CV')
+      }
+    } catch (err) {
+      console.error('CV submit error:', err)
+      setCvResult('Network error. Please check your connection')
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -93,10 +126,8 @@ function App() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="h-10 w-10 bg-navy-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xl">A</span>
-                </div>
-              </div>
+              <img src={logoImg} alt="Amig Logo" className="h-10 w-10 rounded-lg" />
+            </div>
               <div className="ml-3">
                 <h1 className="text-xl font-bold text-navy-800">Amig International</h1>
                 <p className="text-xs text-slate-600">Consultants Ltd</p>
@@ -540,6 +571,7 @@ function App() {
                   <Send size={20} className="mr-2" />
                   Submit Inquiry
                 </button>
+                <p className={`text-sm mt-2 ${companyResult.includes('Error') || companyResult.includes('problem') ? 'text-red-600' : 'text-green-600'}`}>{companyResult}</p>
               </form>
             </div>
 
@@ -600,21 +632,25 @@ function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">Upload CV</label>
-                  <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-navy-600 transition">
-                    <Upload className="mx-auto text-slate-400 mb-2" size={32} />
-                    <p className="text-sm text-slate-600">Click to upload or drag and drop</p>
-                    <p className="text-xs text-slate-500 mt-1">PDF, DOC, DOCX (Max 5MB)</p>
-                    <input type="file" accept=".pdf,.doc,.docx" className="hidden" />
-                  </div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">CV or Cover Letter</label>
+                  <textarea
+                    name="cvText"
+                    value={cvData.cvText}
+                    onChange={(e) => handleInputChange(e, 'cv')}
+                    required
+                    rows="6"
+                    className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-navy-600 focus:border-transparent"
+                    placeholder="Paste your CV or cover letter here..."
+                  ></textarea>
                 </div>
                 <button
                   type="submit"
                   className="w-full bg-navy-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-navy-700 transition flex items-center justify-center"
                 >
-                  <Upload size={20} className="mr-2" />
+                  <Send size={20} className="mr-2" />
                   Submit CV
                 </button>
+                <p className={`text-sm mt-2 ${cvResult.includes('Error') || cvResult.includes('Network') ? 'text-red-600' : 'text-green-600'}`}>{cvResult}</p>
               </form>
             </div>
           </div>
@@ -627,9 +663,7 @@ function App() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center mb-4">
-                <div className="h-10 w-10 bg-white rounded-lg flex items-center justify-center">
-                  <span className="text-navy-800 font-bold text-xl">A</span>
-                </div>
+                <img src={logoImg} alt="Amig Logo" className="h-10 w-10 rounded-lg" />
                 <div className="ml-3">
                   <h3 className="font-bold text-lg">Amig International</h3>
                   <p className="text-xs text-navy-200">Consultants Ltd</p>
@@ -668,6 +702,7 @@ function App() {
           </div>
           <div className="border-t border-navy-700 mt-8 pt-8 text-center text-navy-200 text-sm">
             <p>&copy; 2026 Amig International Consultants Ltd. All rights reserved.</p>
+            <p className="mt-2 text-xs">Developed by <a href="https://juliedul.site" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">julie</a></p>
           </div>
         </div>
       </footer>
