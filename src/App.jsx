@@ -26,11 +26,29 @@ function App() {
     }
   }
 
-  const handleCompanySubmit = (e) => {
+  const handleCompanySubmit = async (e) => {
     e.preventDefault()
-    console.log('Company inquiry:', formData)
-    alert('Thank you for your inquiry. We will contact you shortly.')
-    setFormData({ companyName: '', email: '', phone: '', service: '', message: '' })
+    try {
+      const response = await fetch('https://formspree.io/f/xlgwrjnz', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      if (response.ok) {
+        alert('Thank you for your inquiry. We will contact you shortly.')
+        setFormData({ companyName: '', email: '', phone: '', service: '', message: '' })
+      } else {
+        console.error('Form submission failed:', response)
+        alert('There was a problem submitting your inquiry. Please try again later.')
+      }
+    } catch (err) {
+      console.error('Submit error:', err)
+      alert('Network error. Please check your connection and try again.')
+    }
   }
 
   const handleCvSubmit = (e) => {
